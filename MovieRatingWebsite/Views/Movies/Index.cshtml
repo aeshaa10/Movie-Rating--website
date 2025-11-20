@@ -1,0 +1,92 @@
+@model IEnumerable<MovieRatingWebsite.Models.Movie>
+
+@{
+    ViewData["Title"] = "Movies";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-4 mb-3"><i class="fas fa-film"></i> Movie Collection</h1>
+            
+            <form asp-action="Index" method="get" class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="Search movies or directors..." />
+                </div>
+                <div class="col-md-3">
+                    <select name="genre" class="form-select">
+                        <option value="">All Genres</option>
+                        @foreach (var genre in ViewBag.Genres)
+                        {
+                            <option value="@genre" selected="@(genre == ViewData["CurrentGenre"])">@genre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="sortOrder" class="form-select">
+                        <option value="">Sort by Title (A-Z)</option>
+                        <option value="title_desc">Sort by Title (Z-A)</option>
+                        <option value="Rating">Sort by Rating (Low to High)</option>
+                        <option value="rating_desc">Sort by Rating (High to Low)</option>
+                        <option value="Year">Sort by Year (Old to New)</option>
+                        <option value="year_desc">Sort by Year (New to Old)</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i> Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        @foreach (var movie in Model)
+        {
+            <div class="col-md-4 col-lg-3 mb-4">
+                <div class="card movie-card h-100 shadow-sm">
+                    <img src="@movie.ImageUrl" class="card-img-top movie-img" alt="@movie.Title" />
+                    <div class="card-body">
+                        <h5 class="card-title">@movie.Title</h5>
+                        <p class="card-text text-muted">
+                            <small><i class="fas fa-user"></i> @movie.Director</small><br />
+                            <small><i class="fas fa-calendar"></i> @movie.ReleaseYear</small><br />
+                            <small><i class="fas fa-tag"></i> @movie.Genre</small>
+                        </p>
+                        <div class="rating-display mb-2">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                if (i <= movie.AverageRating)
+                                {
+                                    <i class="fas fa-star text-warning"></i>
+                                }
+                                else if (i - 0.5 <= movie.AverageRating)
+                                {
+                                    <i class="fas fa-star-half-alt text-warning"></i>
+                                }
+                                else
+                                {
+                                    <i class="far fa-star text-warning"></i>
+                                }
+                            }
+                            <span class="ms-2">@movie.AverageRating.ToString("0.0")</span>
+                            <small class="text-muted">(@movie.TotalReviews reviews)</small>
+                        </div>
+                        <p class="card-text">@(movie.Description.Length > 100 ? movie.Description.Substring(0, 100) + "..." : movie.Description)</p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a asp-action="Details" asp-route-id="@movie.Id" class="btn btn-primary btn-sm w-100">
+                            <i class="fas fa-info-circle"></i> View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center" role="alert">
+            <i class="fas fa-info-circle"></i> No movies found. Try adjusting your search criteria.
+        </div>
+    }
+</div>
